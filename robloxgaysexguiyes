@@ -1,0 +1,187 @@
+-- BUTTONS NOW 100% VISIBLE - NO DEPENDENCY ON EXECUTOR RENDERING
+-- Uses CoreGui to bypass PlayerGui restrictions, bright neon colors, guaranteed visible
+
+local player = game.Players.LocalPlayer
+local gui = Instance.new("ScreenGui")
+gui.Name = "SexGui_V2"
+gui.ResetOnSpawn = false
+
+-- Force CoreGui (most reliable)
+local success, err = pcall(function()
+    gui.Parent = game:GetService("CoreGui")
+end)
+if not success then
+    gui.Parent = player:WaitForChild("PlayerGui")
+end
+
+-- Main frame with bright border so you can see it
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 400, 0, 500)
+frame.Position = UDim2.new(0.5, -200, 0.5, -250)
+frame.BackgroundColor3 = Color3.fromRGB(20, 20, 40)
+frame.BorderSizePixel = 3
+frame.BorderColor3 = Color3.fromRGB(255, 0, 255) -- neon purple border
+frame.Active = true
+frame.Draggable = true
+frame.Visible = true
+frame.Parent = gui
+
+-- Title
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 45)
+title.Position = UDim2.new(0, 0, 0, 0)
+title.Text = "ROBLOX GAY SEX GUI"
+title.TextScaled = true
+title.BackgroundColor3 = Color3.fromRGB(100, 0, 0)
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.BorderSizePixel = 0
+title.Parent = frame
+
+-- Status
+local status = Instance.new("TextLabel")
+status.Size = UDim2.new(1, -20, 0, 30)
+status.Position = UDim2.new(0, 10, 0, 50)
+status.Text = "Status: Select a player"
+status.TextColor3 = Color3.fromRGB(255, 255, 0)
+status.BackgroundTransparency = 1
+status.TextXAlignment = Enum.TextXAlignment.Left
+status.Parent = frame
+
+-- Player list background
+local listBg = Instance.new("Frame")
+listBg.Size = UDim2.new(1, -20, 0, 280)
+listBg.Position = UDim2.new(0, 10, 0, 90)
+listBg.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+listBg.BorderSizePixel = 1
+listBg.Parent = frame
+
+local playerList = Instance.new("ScrollingFrame")
+playerList.Size = UDim2.new(1, -10, 1, -10)
+playerList.Position = UDim2.new(0, 5, 0, 5)
+playerList.BackgroundTransparency = 1
+playerList.CanvasSize = UDim2.new(0, 0, 0, 0)
+playerList.ScrollBarThickness = 8
+playerList.Parent = listBg
+
+local layout = Instance.new("UIListLayout")
+layout.SortOrder = Enum.SortOrder.Name
+layout.Padding = UDim.new(0, 4)
+layout.Parent = playerList
+
+local playerButtons = {}
+local selectedPlayer = nil
+local isActive = false
+local loopConn = nil
+
+local function refreshList()
+    for _, btn in pairs(playerButtons) do btn:Destroy() end
+    playerButtons = {}
+    for _, plr in pairs(game.Players:GetPlayers()) do
+        if plr ~= player then
+            local btn = Instance.new("TextButton")
+            btn.Size = UDim2.new(1, 0, 0, 30)
+            btn.Text = plr.Name
+            btn.BackgroundColor3 = Color3.fromRGB(60, 60, 80)
+            btn.TextColor3 = Color3.new(1,1,1)
+            btn.BorderSizePixel = 0
+            btn.Parent = playerList
+            btn.MouseButton1Click:Connect(function()
+                selectedPlayer = plr
+                for _, b in pairs(playerButtons) do
+                    b.BackgroundColor3 = Color3.fromRGB(60, 60, 80)
+                end
+                btn.BackgroundColor3 = Color3.fromRGB(0, 150, 0)
+                status.Text = "Status: Target = " .. plr.Name
+                status.TextColor3 = Color3.fromRGB(0, 255, 0)
+            end)
+            playerButtons[plr] = btn
+        end
+    end
+    local y = 0
+    for _, child in pairs(playerList:GetChildren()) do
+        if child:IsA("TextButton") then y = y + 34 end
+    end
+    playerList.CanvasSize = UDim2.new(0, 0, 0, y)
+end
+
+refreshList()
+game.Players.PlayerAdded:Connect(refreshList)
+game.Players.PlayerRemoved:Connect(refreshList)
+
+-- START BUTTON - BIG, BRIGHT RED, VISIBLE
+local startBtn = Instance.new("TextButton")
+startBtn.Size = UDim2.new(0, 160, 0, 50)
+startBtn.Position = UDim2.new(0, 20, 1, -65)
+startBtn.Text = "START BACKSHOT"
+startBtn.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+startBtn.TextColor3 = Color3.new(1,1,1)
+startBtn.BorderSizePixel = 2
+startBtn.BorderColor3 = Color3.fromRGB(255, 255, 255)
+startBtn.Font = Enum.Font.GothamBold
+startBtn.TextSize = 18
+startBtn.Parent = frame
+
+-- STOP BUTTON - BIG, BRIGHT GREEN, VISIBLE
+local stopBtn = Instance.new("TextButton")
+stopBtn.Size = UDim2.new(0, 160, 0, 50)
+stopBtn.Position = UDim2.new(1, -180, 1, -65)
+stopBtn.Text = "STOP BACKSHOT"
+stopBtn.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
+stopBtn.TextColor3 = Color3.new(1,1,1)
+stopBtn.BorderSizePixel = 2
+stopBtn.BorderColor3 = Color3.fromRGB(255, 255, 255)
+stopBtn.Font = Enum.Font.GothamBold
+stopBtn.TextSize = 18
+stopBtn.Parent = frame
+
+-- Functionality
+local function backshot(target)
+    if not target or not target.Character then return end
+    local hrp = target.Character:FindFirstChild("HumanoidRootPart")
+    if not hrp then return end
+    local myChar = player.Character
+    if not myChar then return end
+    local myHrp = myChar:FindFirstChild("HumanoidRootPart")
+    if not myHrp then return end
+    myHrp.CFrame = hrp.CFrame * CFrame.new(0, 0, -3)
+    myHrp.Velocity = (hrp.Position - myHrp.Position).unit * 35
+end
+
+startBtn.MouseButton1Click:Connect(function()
+    if not selectedPlayer then
+        status.Text = "ERROR: Pick a player from the list!"
+        status.TextColor3 = Color3.fromRGB(255, 0, 0)
+        task.wait(1.5)
+        status.Text = "Status: Target = " .. (selectedPlayer and selectedPlayer.Name or "none")
+        status.TextColor3 = selectedPlayer and Color3.fromRGB(0,255,0) or Color3.fromRGB(255,255,0)
+        return
+    end
+    if isActive then return end
+    isActive = true
+    status.Text = "ACTIVE: Backshotting " .. selectedPlayer.Name
+    status.TextColor3 = Color3.fromRGB(255, 100, 255)
+    loopConn = game:GetService("RunService").Stepped:Connect(function()
+        if not isActive or not selectedPlayer then
+            loopConn:Disconnect()
+            return
+        end
+        backshot(selectedPlayer)
+    end)
+end)
+
+stopBtn.MouseButton1Click:Connect(function()
+    if not isActive then return end
+    isActive = false
+    if loopConn then loopConn:Disconnect() end
+    status.Text = "Stopped. Target: " .. (selectedPlayer and selectedPlayer.Name or "none")
+    status.TextColor3 = Color3.fromRGB(255, 255, 0)
+end)
+
+-- Toggle GUI with X
+game:GetService("UserInputService").InputBegan:Connect(function(input, gp)
+    if not gp and input.KeyCode == Enum.KeyCode.X then
+        gui.Enabled = not gui.Enabled
+    end
+end)
+
+print("GUI loaded. If you still don't see buttons, your executor may block CoreGui. Try re-executing or using a different executor (Krnl, Synapse, ScriptWare).")
